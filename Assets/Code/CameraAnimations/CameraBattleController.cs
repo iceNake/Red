@@ -5,7 +5,7 @@ using Unity.Cinemachine;
 public class CameraBattleController : MonoBehaviour
 {
     [Header("Walking Camera")]
-    [SerializeField] private float walkOrthoSize = 8f;
+    [SerializeField] private float walkCameraDistance = 8f;
     [SerializeField] private float transitionDuration = 0.8f;
 
     [Header("Battle Camera")]
@@ -60,20 +60,22 @@ public class CameraBattleController : MonoBehaviour
             _positionComposer.Composition = comp;
         }
         
-        Vector3 centerPos = (leftWallPos + rightWallPos) * 0.5f;
-        centerPos.y += battleYOffset;
-        centerPos.z = 0f;
-        
+        Vector3 targetCenterPos = (leftWallPos + rightWallPos) * 0.5f;
+        targetCenterPos.y += battleYOffset;
+        targetCenterPos.z = _playerTransform != null ? _playerTransform.position.z : 0f;
         float totalWidth = Mathf.Abs(rightWallPos.x - leftWallPos.x) + (wallMarginPadding * 2f);
+        float verticalFov = _cam.Lens.FieldOfView;
         float aspect = Camera.main != null ? Camera.main.aspect : (16f / 9f);
-        float targetOrthoSize = Mathf.Max((totalWidth * 0.5f) / aspect, walkOrthoSize);
-        
-        _arenaAnchor.position = centerPos;
+        float halfFovRad = (verticalFov * 0.5f) * Mathf.Deg2Rad;
+        float targetDistance = (totalWidth * 0.5f) / (Mathf.Tan(halfFovRad) * aspect);
+        targetDistance = Mathf.Max(targetDistance, walkCameraDistance);
+        Vector3 startPos = _playerTransform != null ? _playerTransform.position : targetCenterPos;
+        _arenaAnchor.position = startPos;
         _cam.Follow = _arenaAnchor;
 
         if (_transitionCoroutine != null) StopCoroutine(_transitionCoroutine);
         
-        _transitionCoroutine = StartCoroutine(SmoothZoomRoutine(targetOrthoSize));
+        _transitionCoroutine = StartCoroutine(SmoothEnterBattleRoutine(startPos, targetCenterPos, targetDistance));
     }
 
     private void ExitCombatMode()
@@ -90,12 +92,36 @@ public class CameraBattleController : MonoBehaviour
         
         if (_transitionCoroutine != null) StopCoroutine(_transitionCoroutine);
         
-        _transitionCoroutine = StartCoroutine(SmoothZoomRoutine(walkOrthoSize));
+        _transitionCoroutine = StartCoroutine(SmoothExitBattleRoutine(walkCameraDistance));
     }
 
-    private IEnumerator SmoothZoomRoutine(float targetSize)
+    private IEnumerator SmoothEnterBattleRoutine(Vector3 startPos, Vector3 targetPos, float targetDistance)
     {
-        float startSize = _cam.Lens.OrthographicSize;
+        if (_positionComposer == null) yield break;
+
+        float startDistance = _positionComposer.CameraDistance;
+        float elapsed = 0f;
+
+        while (elapsed < transitionDuration)
+        {
+            elapsed += Time.deltaTime;
+            float t = elapsed / transitionDuration;
+            float smoothT = t * t * (3f - 2f * t);
+            _arenaAnchor.position = Vector3.Lerp(startPos, targetPos, smoothT);
+            _positionComposer.CameraDistance = Mathf.Lerp(startDistance, targetDistance, smoothT);
+            yield return null;
+        }
+
+        _arenaAnchor.position = targetPos;
+        _positionComposer.CameraDistance = targetDistance;
+        _transitionCoroutine = null;
+    }
+
+    private IEnumerator SmoothExitBattleRoutine(float targetDistance)
+    {
+        if (_positionComposer == null) yield break;
+
+        float startDistance = _positionComposer.CameraDistance;
         float elapsed = 0f;
 
         while (elapsed < transitionDuration)
@@ -104,11 +130,11 @@ public class CameraBattleController : MonoBehaviour
             float t = elapsed / transitionDuration;
             float smoothT = t * t * (3f - 2f * t);
 
-            _cam.Lens.OrthographicSize = Mathf.Lerp(startSize, targetSize, smoothT);
+            _positionComposer.CameraDistance = Mathf.Lerp(startDistance, targetDistance, smoothT);
             yield return null;
         }
 
-        _cam.Lens.OrthographicSize = targetSize;
+        _positionComposer.CameraDistance = targetDistance;
         _transitionCoroutine = null;
     }
 }

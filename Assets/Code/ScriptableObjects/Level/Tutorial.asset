@@ -25,8 +25,7 @@ MonoBehaviour:
   - {fileID: 3369868203514363026, guid: 9fb3e85b5292cd64bb5963e9f1877eeb, type: 3}
   - {fileID: 3369868203514363026, guid: 5baf056839fe5094f942f176a67791a1, type: 3}
   - {fileID: 3369868203514363026, guid: 6673f432741dd0b42a50acb391ca1e96, type: 3}
-  eventRoomsPool:
-  - {fileID: 257498154865536231, guid: 49600b39e5f3be54fab627b4fb5846b7, type: 3}
+  eventRoomsPool: []
   defaultRoomsPool:
   - {fileID: 2928345937839223352, guid: a840d92b8ad0cd5478329f66a4ffedb5, type: 3}
   - {fileID: 6004774020696985425, guid: 40edebb3100a246459400ebb8d29f69d, type: 3}

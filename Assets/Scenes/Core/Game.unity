@@ -1306,8 +1306,8 @@ Camera:
     height: 1
   near clip plane: 0.3
   far clip plane: 1000
-  field of view: 60.000004
-  orthographic: 1
+  field of view: 30
+  orthographic: 0
   orthographic size: 12
   m_Depth: -1
   m_CullingMask:
@@ -2105,7 +2105,7 @@ MonoBehaviour:
     LookAtTarget: {fileID: 0}
     CustomLookAtTarget: 0
   Lens:
-    FieldOfView: 60.000004
+    FieldOfView: 30
     OrthographicSize: 12
     NearClipPlane: 0.3
     FarClipPlane: 1000
@@ -2157,7 +2157,7 @@ MonoBehaviour:
     ScreenPosition: {x: 0, y: 0}
     DeadZone:
       Enabled: 1
-      Size: {x: 0.2, y: 0.2}
+      Size: {x: 0.05, y: 0}
     HardLimits:
       Enabled: 1
       Size: {x: 1, y: 1}
@@ -2182,10 +2182,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e479ec636d398e9458bbc3258403d7dc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CameraArenaController
-  walkOrthoSize: 12
-  transitionDuration: 0.8
-  wallMarginPadding: 2
-  battleYOffset: 1.5
+  walkCameraDistance: 50
+  transitionDuration: 1
+  wallMarginPadding: 2.5
+  battleYOffset: 0.5
 --- !u!1 &1125794245
 GameObject:
   m_ObjectHideFlags: 0
