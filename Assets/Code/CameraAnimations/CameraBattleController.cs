@@ -5,12 +5,12 @@ using Unity.Cinemachine;
 public class CameraBattleController : MonoBehaviour
 {
     [Header("Walking Camera")]
-    [SerializeField] private float walkCameraDistance = 8f;
-    [SerializeField] private float transitionDuration = 0.8f;
+    [SerializeField] private float walkCameraDistance = 50f;
+    [SerializeField] private float transitionDuration = 1f;
 
     [Header("Battle Camera")]
-    [SerializeField] private float wallMarginPadding = 1.5f;
-    [SerializeField] private float battleYOffset = 1.5f;
+    [SerializeField] private float wallMarginPadding = 2.5f;
+    [SerializeField] private float visibleFloorDepth = 3f;
 
     private CinemachineCamera _cam;
     private CinemachinePositionComposer _positionComposer;
@@ -60,21 +60,30 @@ public class CameraBattleController : MonoBehaviour
             _positionComposer.Composition = comp;
         }
         
-        Vector3 targetCenterPos = (leftWallPos + rightWallPos) * 0.5f;
-        targetCenterPos.y += battleYOffset;
-        targetCenterPos.z = _playerTransform != null ? _playerTransform.position.z : 0f;
         float totalWidth = Mathf.Abs(rightWallPos.x - leftWallPos.x) + (wallMarginPadding * 2f);
         float verticalFov = _cam.Lens.FieldOfView;
         float aspect = Camera.main != null ? Camera.main.aspect : (16f / 9f);
         float halfFovRad = (verticalFov * 0.5f) * Mathf.Deg2Rad;
+
         float targetDistance = (totalWidth * 0.5f) / (Mathf.Tan(halfFovRad) * aspect);
         targetDistance = Mathf.Max(targetDistance, walkCameraDistance);
+        
+        float halfVisibleHeight = targetDistance * Mathf.Tan(halfFovRad);
+        float pitchRad = _cam.transform.eulerAngles.x * Mathf.Deg2Rad;
+        float cosPitch = Mathf.Max(Mathf.Cos(pitchRad), 0.1f);
+        float worldHalfHeight = halfVisibleHeight / cosPitch;
+        
+        float composerYOffset = _positionComposer != null ? _positionComposer.TargetOffset.y : 0f;
+        
+        Vector3 targetCenterPos = (leftWallPos + rightWallPos) * 0.5f;
+        targetCenterPos.y = targetCenterPos.y - visibleFloorDepth + worldHalfHeight - composerYOffset;
+        targetCenterPos.z = _playerTransform != null ? _playerTransform.position.z : 0f;
+        
         Vector3 startPos = _playerTransform != null ? _playerTransform.position : targetCenterPos;
         _arenaAnchor.position = startPos;
         _cam.Follow = _arenaAnchor;
 
         if (_transitionCoroutine != null) StopCoroutine(_transitionCoroutine);
-        
         _transitionCoroutine = StartCoroutine(SmoothEnterBattleRoutine(startPos, targetCenterPos, targetDistance));
     }
 

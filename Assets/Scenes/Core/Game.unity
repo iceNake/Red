@@ -2185,7 +2185,7 @@ MonoBehaviour:
   walkCameraDistance: 50
   transitionDuration: 1
   wallMarginPadding: 2.5
-  battleYOffset: 0.5
+  visibleFloorDepth: 6
 --- !u!1 &1125794245
 GameObject:
   m_ObjectHideFlags: 0
