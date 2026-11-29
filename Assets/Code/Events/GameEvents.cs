@@ -23,4 +23,9 @@ public static class GameEvents
     // Camera Events
     public static Action<Vector3, Vector3> OnEnterCombatCamera;
     public static Action OnExitCombatCamera;
+    
+    // HUD
+    public static Action<float, float> OnPlayerHealthChanged;
+    public static Action OnPlayerLandedHit;
+    public static Action<int, float> OnComboChanged;
 }

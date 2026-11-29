@@ -37,5 +37,7 @@ public class HitBox : MonoBehaviour
         }
             entity.TakeKnockback(knockbackDirection, attackData.forceKnockback);
         //falta el hitStun
+        
+        if (owner is Player) GameEvents.OnPlayerLandedHit?.Invoke();
     }
 }

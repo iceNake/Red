@@ -128,6 +128,8 @@ public class Player : Entity
         _canJump = true;
         _canDodge = true;
         _canTurn = true;
+        
+        GameEvents.OnPlayerHealthChanged?.Invoke(CurrentHealth, MaxHealth);
     }
 
     private void Update()
@@ -390,14 +392,21 @@ public class Player : Entity
 
     public override void TakeDamage(float damage)
     {
-        
         if(!invulnerable)
         {
             base.TakeDamage(damage);
             _animator.ResetTrigger(TakeDamageHash);
             _animator.SetTrigger(TakeDamageHash);
+            
+            GameEvents.OnPlayerHealthChanged?.Invoke(CurrentHealth, MaxHealth);
+            GameEvents.OnPlayerHit?.Invoke();
         }
-           
+    }
+
+    public override void Healing(float heal)
+    {
+        base.Healing(heal);
+        GameEvents.OnPlayerHealthChanged?.Invoke(CurrentHealth, MaxHealth);
     }
 
     public override void Die()
