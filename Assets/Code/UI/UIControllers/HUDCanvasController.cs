@@ -5,7 +5,7 @@ using TMPro;
 public class HUDCanvasController : MonoBehaviour
 {
     [Header("Health UI")]
-    [SerializeField] private Image healthFillImage;
+    [SerializeField] private Slider healthSlider;
     [SerializeField] private TextMeshProUGUI healthText;
 
     [Header("Combo UI")]
@@ -32,8 +32,11 @@ public class HUDCanvasController : MonoBehaviour
 
     private void UpdateHealthUI(float currentHealth, float maxHealth)
     {
-        if (healthFillImage != null)
-            healthFillImage.fillAmount = maxHealth > 0f ? (currentHealth / maxHealth) : 0f;
+        if (healthSlider != null)
+        {
+            healthSlider.maxValue = maxHealth;
+            healthSlider.value = currentHealth;
+        }
 
         if (healthText != null)
             healthText.text = $"{Mathf.CeilToInt(currentHealth)} / {Mathf.CeilToInt(maxHealth)}";

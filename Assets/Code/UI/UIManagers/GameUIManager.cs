@@ -11,6 +11,7 @@ public class GameUIManager : MonoBehaviour
     [SerializeField] private Canvas pauseCanvas;
     [SerializeField] private Canvas gameOverCanvas;
     [SerializeField] private Canvas exitCanvas;
+    [SerializeField] private Canvas hudCanvas;
     
     [Header("Visual Effects")]
     [SerializeField] private SpriteRenderer redGameOverBackground;
@@ -24,12 +25,24 @@ public class GameUIManager : MonoBehaviour
 
         DisableAllCanvases();
     }
+
+    private void Start()
+    {
+        ShowHUD();
+    }
     
     public void DisableAllCanvases()
     {
         if (pauseCanvas != null) pauseCanvas.enabled = false;
         if (gameOverCanvas != null) gameOverCanvas.enabled = false;
         if (exitCanvas != null) exitCanvas.enabled = false;
+        if (hudCanvas != null) hudCanvas.enabled = false;
+    }
+
+    public void ShowHUD()
+    {
+        DisableAllCanvases();
+        if (hudCanvas != null) hudCanvas.enabled = false;
     }
     
     public void ShowPause()
