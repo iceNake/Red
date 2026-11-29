@@ -39,6 +39,8 @@ public class LoadingScreenManager : Singleton<LoadingScreenManager>
                 loadingCanvas.enabled = false;
             else
                 Debug.Log("No hay Canvas de Loading");
+            
+            GameEvents.OnScreenFadeInComplete?.Invoke();
         }));
     }
 

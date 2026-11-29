@@ -78,30 +78,30 @@ public class Player : Entity
 
 
     private Animator _animator;
+    private bool _canReceiveInput;
 
     private void OnEnable()
     {
+        _canReceiveInput = false;
+        GameEvents.OnScreenFadeInComplete += EnablePlayerInput;
+        
         if (actions != null)
         {
             var map = actions.FindActionMap("Player");
 
-            if (map != null)
-            {
-                map.Enable();
-            }
+            if (map != null) map.Enable();
         }
     }
 
     private void OnDisable()
     {
+        GameEvents.OnScreenFadeInComplete -= EnablePlayerInput;
+        
         if (actions != null)
         {
             var map = actions.FindActionMap("Player");
 
-            if (map != null)
-            {
-                map.Disable();
-            }
+            if (map != null) map.Disable();
         }
     }
 
@@ -128,26 +128,30 @@ public class Player : Entity
         _canJump = true;
         _canDodge = true;
         _canTurn = true;
+        
+        GameEvents.OnPlayerHealthChanged?.Invoke(CurrentHealth, MaxHealth);
     }
 
     private void Update()
     {
-        if (IsInHitstun)
-            return;
+        if (!IsAlive || !_canReceiveInput || IsInHitstun) return;
 
         InputRead();
         UpdateAnimatorParameters();
         Flip();
 
         if (Keyboard.current.escapeKey.wasPressedThisFrame)
-        {
             GameManager.Instance.TogglePause();
-        }
     }
 
     private void FixedUpdate()
     {
+        if (!IsAlive) return;
+        
         CheckGrounded();
+        
+        if (!_canReceiveInput) return;
+        
         ApplyMovement();
     }
 
@@ -390,24 +394,31 @@ public class Player : Entity
 
     public override void TakeDamage(float damage)
     {
+        if (!IsAlive || invulnerable) return;
         
-        if(!invulnerable)
-        {
-            base.TakeDamage(damage);
-            _animator.ResetTrigger(TakeDamageHash);
-            _animator.SetTrigger(TakeDamageHash);
-        }
-           
+        base.TakeDamage(damage);
+        _animator.ResetTrigger(TakeDamageHash);
+        _animator.SetTrigger(TakeDamageHash);
+            
+        GameEvents.OnPlayerHealthChanged?.Invoke(CurrentHealth, MaxHealth);
+        GameEvents.OnPlayerHit?.Invoke();
+    }
+
+    public override void Healing(float heal)
+    {
+        base.Healing(heal);
+        GameEvents.OnPlayerHealthChanged?.Invoke(CurrentHealth, MaxHealth);
     }
 
     public override void Die()
     {
-        base.Die();
+        if (!IsAlive) return;
+
+        IsAlive = false;
+        _rb.linearVelocity = Vector2.zero;
+        _animator.SetBool(DeathHash, true);
 
         GameEvents.OnPlayerDied?.Invoke();
-        this.gameObject.SetActive(true);
-
-        _animator.SetBool(DeathHash, true);
     }
 
     public void OnStun(float duration)
@@ -475,6 +486,11 @@ public class Player : Entity
             default:
                 break;
         }
+    }
+    
+    private void EnablePlayerInput()
+    {
+        _canReceiveInput = true;
     }
 }
 

@@ -80,9 +80,9 @@ public class Entity : MonoBehaviour, IDamageable
         _spriteRenderer = GetComponentInChildren<SpriteRenderer>();
     }
 
-    public void Healing(float heal)
+    public virtual void Healing(float heal)
     {
-        _currentHealth += heal;
+        _currentHealth = Mathf.Clamp(_currentHealth + heal, 0, _maxHealth);
         Debug.Log("Ah... I feel better (Healed HP)");
     }
 
@@ -94,7 +94,7 @@ public class Entity : MonoBehaviour, IDamageable
             {
                 StartCoroutine(SpriteRed());
             }
-            _currentHealth -= damage;
+            _currentHealth = Mathf.Max(_currentHealth - damage, 0f);
             Debug.Log("Ouch! That hurt (Lost HP)");
 
             if (_currentHealth <= 0)
