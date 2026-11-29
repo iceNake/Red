@@ -397,6 +397,7 @@ MonoBehaviour:
     m_Bits: 64
   spriteRenderer: {fileID: 7104531270331787909}
   playerHitBoxModifier: {fileID: 7791674178116710291}
+  grandma: {fileID: 0}
 --- !u!70 &3026535042534623568
 CapsuleCollider2D:
   m_ObjectHideFlags: 0
