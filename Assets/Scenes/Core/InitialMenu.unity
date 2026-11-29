@@ -5885,7 +5885,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.063395835, y: 0.70100003}
   m_AnchorMax: {x: 0.16960414, y: 0.89000005}
-  m_AnchoredPosition: {x: -36, y: -786}
+  m_AnchoredPosition: {x: -36, y: -786.00006}
   m_SizeDelta: {x: -3, y: -117.352}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2002697137
