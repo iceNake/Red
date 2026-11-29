@@ -15,6 +15,11 @@ public class GameUIManager : MonoBehaviour
     
     [Header("Visual Effects")]
     [SerializeField] private SpriteRenderer redGameOverBackground;
+    [SerializeField] private float deathZoomDuration = 3f;
+    [SerializeField] private float deathCameraDistance = 14f;
+    [SerializeField] private Vector3 fineTuneOffset = new Vector3(0f, 1f, 0f);
+    
+    private Transform _deathFocusAnchor;
     
     private void Awake()
     {
@@ -25,10 +30,15 @@ public class GameUIManager : MonoBehaviour
 
         DisableAllCanvases();
     }
-
-    private void Start()
+    
+    private void OnEnable()
     {
-        ShowHUD();
+        GameEvents.OnScreenFadeInComplete += ShowHUD;
+    }
+
+    private void OnDisable()
+    {
+        GameEvents.OnScreenFadeInComplete -= ShowHUD;
     }
     
     public void DisableAllCanvases()
@@ -42,7 +52,7 @@ public class GameUIManager : MonoBehaviour
     public void ShowHUD()
     {
         DisableAllCanvases();
-        if (hudCanvas != null) hudCanvas.enabled = false;
+        if (hudCanvas != null) hudCanvas.enabled = true;
     }
     
     public void ShowPause()
@@ -61,53 +71,90 @@ public class GameUIManager : MonoBehaviour
     {
         DisableAllCanvases();
         CinemachineCamera cam = Object.FindFirstObjectByType<CinemachineCamera>();
-        CinemachinePositionComposer composer = cam.GetComponent<CinemachinePositionComposer>();
+        Player player = Object.FindFirstObjectByType<Player>();
+        SpriteRenderer playerSprite = player != null ? player.GetComponentInChildren<SpriteRenderer>() : null;
+
+        if (_deathFocusAnchor == null)
+            _deathFocusAnchor = new GameObject("DeathFocusAnchor").transform;
+
+        if (player != null)
+            _deathFocusAnchor.position = GetDeathFocusPosition(player, playerSprite);
         
         if (cam != null)
         {
+            cam.Follow = _deathFocusAnchor;
+            cam.PreviousStateIsValid = false;
+            
+            CinemachinePositionComposer composer = cam.GetComponent<CinemachinePositionComposer>();
             if (composer != null)
-                composer.Composition.DeadZone.Size = new Vector2(0f, 0f);
+            {
+                var comp = composer.Composition;
+                comp.ScreenPosition = Vector2.zero;
+                comp.DeadZone.Size = Vector2.zero;
+                comp.HardLimits.Offset = Vector2.zero;
+                composer.Composition = comp;
+
+                composer.Damping = Vector3.zero;
+                composer.TargetOffset = Vector3.zero;
+            }
         }
         
-        StartCoroutine(ShowGameOverRoutine(cam));
+        StartCoroutine(ShowGameOverRoutine(cam, player, playerSprite));
     }
 
-    private IEnumerator ShowGameOverRoutine(CinemachineCamera camera)
+    private Vector3 GetDeathFocusPosition(Player player, SpriteRenderer playerSprite)
     {
-        float zoomDuration = 3f;
-        float targetSize = 6f;
+        Vector3 basePos = playerSprite != null ? playerSprite.bounds.center : player.transform.position;
+        Vector3 adjustedOffset = fineTuneOffset;
         
+        if (player.isPlayerFlipped) adjustedOffset.x = -adjustedOffset.x;
+
+        return basePos + adjustedOffset;
+    }
+
+    private IEnumerator ShowGameOverRoutine(CinemachineCamera camera, Player player, SpriteRenderer playerSprite)
+    {
+        CinemachinePositionComposer composer = camera != null ? camera.GetComponent<CinemachinePositionComposer>() : null;
+
         if (redGameOverBackground != null)
         {
             redGameOverBackground.gameObject.SetActive(true);
-            redGameOverBackground.transform.position = camera.transform.position; 
             redGameOverBackground.color = new Color(1f, 0f, 0f, 0f);
         }
 
-        if (camera != null)
+        if (composer != null)
         {
-            float startSize = camera.Lens.OrthographicSize;
+            float startDistance = composer.CameraDistance;
             float elapsedTime = 0f;
-            camera.PreviousStateIsValid = false;
             
-            while (elapsedTime < zoomDuration)
+            while (elapsedTime < deathZoomDuration)
             {
                 elapsedTime += Time.deltaTime;
-                float t = elapsedTime / zoomDuration;
+                float t = elapsedTime / deathZoomDuration;
                 float smoothT = t * t * (3f - 2f * t); 
-                camera.Lens.OrthographicSize = Mathf.Lerp(startSize, targetSize, smoothT);
+
+                if (player != null)
+                    _deathFocusAnchor.position = GetDeathFocusPosition(player, playerSprite);
+
+                composer.TargetOffset = Vector3.zero;
+                composer.CameraDistance = Mathf.Lerp(startDistance, deathCameraDistance, smoothT);
                 
                 if (redGameOverBackground != null)
                 {
                     float alpha = Mathf.Lerp(0f, 1f, smoothT);
                     redGameOverBackground.color = new Color(1f, 0f, 0f, alpha);
-                    redGameOverBackground.gameObject.transform.position = new Vector3(camera.transform.position.x, camera.transform.position.y, -3f);
+                    
+                    redGameOverBackground.transform.position = new Vector3(
+                        _deathFocusAnchor.position.x,
+                        _deathFocusAnchor.position.y,
+                        _deathFocusAnchor.position.z - 6f
+                    );
                 }
             
                 yield return null;
             }
             
-            camera.Lens.OrthographicSize = targetSize; 
+            composer.CameraDistance = deathCameraDistance;
         }
 
         yield return new WaitForSeconds(1f);

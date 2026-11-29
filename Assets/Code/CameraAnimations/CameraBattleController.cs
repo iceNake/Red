@@ -40,12 +40,14 @@ public class CameraBattleController : MonoBehaviour
     {
         GameEvents.OnEnterCombatCamera += EnterCombatMode;
         GameEvents.OnExitCombatCamera += ExitCombatMode;
+        GameEvents.OnPlayerDied += HandlePlayerDied;
     }
 
     private void OnDisable()
     {
         GameEvents.OnEnterCombatCamera -= EnterCombatMode;
         GameEvents.OnExitCombatCamera -= ExitCombatMode;
+        GameEvents.OnPlayerDied -= HandlePlayerDied;
     }
 
     private void EnterCombatMode(Vector3 leftWallPos, Vector3 rightWallPos)
@@ -145,5 +147,16 @@ public class CameraBattleController : MonoBehaviour
 
         _positionComposer.CameraDistance = targetDistance;
         _transitionCoroutine = null;
+    }
+    
+    private void HandlePlayerDied()
+    {
+        if (_transitionCoroutine != null)
+        {
+            StopCoroutine(_transitionCoroutine);
+            _transitionCoroutine = null;
+        }
+
+        if (_playerTransform != null) _cam.Follow = _playerTransform;
     }
 }

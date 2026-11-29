@@ -1,12 +1,14 @@
+using System;
 using UnityEngine;
 using UnityEngine.UI;
 using System.Collections;
+
 public class CameraFade : MonoBehaviour
 {
     public Image fadeImage;
     public float fadeDuration;
 
-    public IEnumerator FadeOut()
+    public IEnumerator FadeOut(Action onComplete = null)
     {
         float time = 0;
 
@@ -18,9 +20,15 @@ public class CameraFade : MonoBehaviour
             fadeImage.color = color;
             yield return null;
         }
+        
+        Color finalColor = fadeImage.color;
+        finalColor.a = 1f;
+        fadeImage.color = finalColor;
+
+        onComplete?.Invoke();
     }
 
-    public IEnumerator FadeIn()
+    public IEnumerator FadeIn(Action onComplete = null)
     {
         float time = 0;
 
@@ -32,5 +40,12 @@ public class CameraFade : MonoBehaviour
             fadeImage.color = color;
             yield return null;
         }
+        
+        Color finalColor = fadeImage.color;
+        finalColor.a = 0f;
+        fadeImage.color = finalColor;
+
+        onComplete?.Invoke();
+        GameEvents.OnScreenFadeInComplete?.Invoke();
     }
 }
