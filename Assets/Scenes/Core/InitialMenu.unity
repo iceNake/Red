@@ -3984,11 +3984,11 @@ MonoBehaviour:
   sfxGroup: {fileID: 1027107951415645870, guid: 8f8db43fb5967fa48a91176a932a693a, type: 2}
   sfxList:
     uiClick: {fileID: 0}
-    gameOver: {fileID: 0}
     startGame: {fileID: 0}
   musicList:
-    menuMusic: {fileID: 0}
-    gameMusic: {fileID: 0}
+    menuMusic: {fileID: 8300000, guid: dd986aaf95fa8cb4c9de35622c5e2f0b, type: 3}
+    gameMusic: {fileID: 8300000, guid: 63ed1dfba4673524384881a30688c8c3, type: 3}
+    gameOverMusic: {fileID: 8300000, guid: de8ab89617bd4a4408df709361d6a610, type: 3}
   defaultFadeTime: 1.5
 --- !u!4 &1372954790
 Transform:

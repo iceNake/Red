@@ -11,7 +11,7 @@ public class GameManager : Singleton<GameManager>
 
     private void Start()
     {
-        ChangeState(GameState.Menu);
+        ChangeState(GameState.Menu, true);
     }
     
     private void OnEnable()
@@ -26,10 +26,10 @@ public class GameManager : Singleton<GameManager>
         GameEvents.OnLevelGenerated -= HandleLevelGenerated;
     }
     
-    public void ChangeState(GameState newState)
+    public void ChangeState(GameState newState, bool force = false)
     {
-        if (CurrentState == newState) return;
-        
+        if (!force && CurrentState == newState) return;
+    
         CurrentState = newState;
         GameEvents.OnGameStateChanged?.Invoke(newState);
 
