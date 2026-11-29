@@ -180,9 +180,9 @@ public class ArqueroTest : GlassCannon
             proj.Init(horizontalDirection, CurrentDamage);
             
             if (dirX < 0)
-                projectile.transform.localScale = new Vector3(-10f, 2f, 1f);
+                projectile.transform.localScale = new Vector3(1.5f, 1.5f, 1f);
             else
-                projectile.transform.localScale = new Vector3(10f, 2f, 1f);
+                projectile.transform.localScale = new Vector3(-1.5f, 1.5f, 1f);
         }
     }
 
