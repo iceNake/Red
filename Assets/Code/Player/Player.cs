@@ -79,6 +79,7 @@ public class Player : Entity
 
     private Animator _animator;
     private bool _canReceiveInput;
+    private bool _wasGrounded;
 
     private void OnEnable()
     {
@@ -175,10 +176,15 @@ public class Player : Entity
         );
 
         isGrounded = hit.collider != null;
+        
         if (isGrounded)
         {
             remainingJumps = maxJumps;
+
+            if (!_wasGrounded && !isDashing) ResetActionRestrictions();
         }
+
+        _wasGrounded = isGrounded;
     }
 
     public void InputRead()
@@ -192,14 +198,15 @@ public class Player : Entity
 
         if (_red.WasPressedThisFrame() && _canAttack)
         {
-            AttackDirection dir = GetAttackDir(_moveInput);
-
+            _canAttack = false;
+            //AttackDirection dir = GetAttackDir(_moveInput);
+            _animator.ResetTrigger(RedButtonHash);
             _animator.SetTrigger(RedButtonHash);
         }
 
-        if (_dash.WasPressedThisFrame() && _canDodge)
+        if (_dash.WasPressedThisFrame() && _canDodge && !isDashing)
         {
-            Dash();
+            if (isGrounded || Mathf.Abs(_moveInput.x) > 0.1f) Dash();
         }
 
         if (_interact.WasPressedThisFrame())
@@ -215,25 +222,26 @@ public class Player : Entity
 
     private void ApplyMovement()
     {
-        if (IsInHitstun)
-            return;
-        if (_isKnockedBack)
-            return;
-        if (isDashing)
-            return;
+        if (IsInHitstun || _isKnockedBack || isDashing) return;
 
         if (!_canMove)
-            return;
-        else
         {
-            float horizontalSpeed = _moveInput.x * walkSpeed;
-            float currentVerticalVelocity = _rb.linearVelocity.y;
+            if (!isGrounded)
+            {
+                float dampedX = Mathf.MoveTowards(_rb.linearVelocity.x, 0f, 35f * Time.fixedDeltaTime);
+                _rb.linearVelocity = new Vector2(dampedX, _rb.linearVelocity.y);
+            }
 
-            _rb.linearVelocity = new Vector2(
-                horizontalSpeed,
-                currentVerticalVelocity
-            );
+            return;
         }
+        
+        float horizontalSpeed = _moveInput.x * walkSpeed;
+        float currentVerticalVelocity = _rb.linearVelocity.y;
+
+        _rb.linearVelocity = new Vector2(
+            horizontalSpeed,
+            currentVerticalVelocity
+        );
     }
 
     public void Jump()
@@ -254,6 +262,9 @@ public class Player : Entity
 
     public void Dash()
     {
+        _canDodge  = false;
+        CancelInvoke(nameof(EndDash));
+        
         if (Mathf.Abs(_moveInput.x) > 0.1f)
         {
             isDashing = true;
@@ -264,6 +275,11 @@ public class Player : Entity
                 0
             );
 
+            Invoke(nameof(EndDash), 0.2f);
+        }
+        else
+        {
+            _rb.linearVelocity = new Vector2(0f, _rb.linearVelocity.y);
             Invoke(nameof(EndDash), 0.2f);
         }
 
@@ -279,6 +295,7 @@ public class Player : Entity
     private void EndDash()
     {
         isDashing = false;
+        _canDodge = true;
     }
 
     private void UpdateAnimatorParameters()
@@ -491,6 +508,19 @@ public class Player : Entity
     private void EnablePlayerInput()
     {
         _canReceiveInput = true;
+    }
+    
+    private void ResetActionRestrictions()
+    {
+        _canAttack = true;
+        _canDodge = true;
+        _canJump = true;
+        _canTurn = true;
+        _canMove = true;
+        if (playerHitBoxModifier != null)
+        {
+            playerHitBoxModifier.DeActivateHitbox();
+        }
     }
 }
 

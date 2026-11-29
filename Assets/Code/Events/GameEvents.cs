@@ -11,7 +11,7 @@ public static class GameEvents
     public static Action OnMaxInvocation;
     public static Action OnPlayerSpawn;
 
-    //LEVELS
+    // Levels
     public static Action OnLevelGenerated;
     public static Action OnRequestLevelGeneration;
     
