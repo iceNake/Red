@@ -10,6 +10,7 @@ public class PlayerHitBoxModifier : MonoBehaviour
     
     public void ActivateHitbox(int attackIndex)
     {
+        hitBoxClass.ClearHitTargets();
         AttackSO _selectedAttack = GetAttack(attackIndex);
         hitBoxClass.attackData = _selectedAttack;
 
@@ -41,6 +42,7 @@ public class PlayerHitBoxModifier : MonoBehaviour
     public void DeActivateHitbox()
     {
        _hitBox.enabled = false;
+       hitBoxClass.ClearHitTargets();
     }
 
     public AttackSO GetAttack(int index)
