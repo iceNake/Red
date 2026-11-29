@@ -41,7 +41,8 @@ public class Player : Entity
     private InputAction _interact;
     private InputAction _grandma;
 
-    [Header("Movement Settings")] public float walkSpeed = 8f;
+    [Header("Movement Settings")] 
+    public float walkSpeed = 8f;
     public float jumpSpeed = 12f;
     public float dashForce = 20f;
     public float dashDuration = 1f;
