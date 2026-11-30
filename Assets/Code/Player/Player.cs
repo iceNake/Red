@@ -191,7 +191,9 @@ public class Player : Entity
         UpdateComboState();
         Flip();
 
-        if (Keyboard.current.escapeKey.wasPressedThisFrame)
+        bool pausePressed = (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) ||
+                            (Gamepad.current != null && Gamepad.current.startButton.wasPressedThisFrame);
+        if (pausePressed)
             GameManager.Instance.TogglePause();
     }
 
@@ -622,6 +624,11 @@ public class Player : Entity
         _hasEnteredJabState = false;
         _canAttack = true;
         _animator.SetInteger(ComboStepHash, 0);
+    }
+    
+    public void SetInputEnabled(bool enabled)
+    {
+        _canReceiveInput = enabled;
     }
 }
 

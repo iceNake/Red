@@ -31,35 +31,52 @@ public class InitialMenuUIManager : MonoBehaviour
         if (exitCanvas != null) exitCanvas.enabled = false;
         if (audioCanvas != null) audioCanvas.enabled = false;
         if (creditsCanvas != null) creditsCanvas.enabled = false;
+        
+        UIFocusHelper.ClearFocus();
     }
 
     public void ShowMenu()
     {
         DisableAllCanvases();
+        
         if (menuCanvas != null) menuCanvas.enabled = true;
+        
+        UIFocusHelper.FocusFirstInCanvas(menuCanvas);
     }
     
     public void ShowOptions()
     {
         DisableAllCanvases();
+        
         if (optionsCanvas != null) optionsCanvas.enabled = true;
+        
+        UIFocusHelper.FocusFirstInCanvas(optionsCanvas);
     }
     
     public void ShowExit()
     {
         DisableAllCanvases();
+        
         if (exitCanvas != null) exitCanvas.enabled = true;
+        
+        UIFocusHelper.FocusFirstInCanvas(exitCanvas);
     }
     
     public void ShowAudio()
     {
         DisableAllCanvases();
+        
         if (audioCanvas != null) audioCanvas.enabled = true;
+        
+        UIFocusHelper.FocusFirstInCanvas(audioCanvas);
     }
     
     public void ShowCredits()
     {
         DisableAllCanvases();
+        
         if (creditsCanvas != null) creditsCanvas.enabled = true;
+        
+        UIFocusHelper.FocusFirstInCanvas(creditsCanvas);
     }
 }
