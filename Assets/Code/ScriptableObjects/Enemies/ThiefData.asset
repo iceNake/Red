@@ -19,4 +19,4 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 1
   attackCD: 4
-  attackRange: 20
+  attackRange: 30

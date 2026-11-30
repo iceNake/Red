@@ -132,7 +132,7 @@ public class ArqueroTest : GlassCannon
         EnableMovement();
         _animator.SetBool("Attacking", false);
         _animator.SetBool("Chasing", true);
-        ChangeState(State.Custom);
+        ChangeState(State.Chasing);
     }
 
     public void HandlePositioning()
@@ -246,7 +246,7 @@ public class ArqueroTest : GlassCannon
 
         float dirX = Mathf.Sign(_playerRef.transform.position.x - transform.position.x);
         Vector2 horizontalDirection = new Vector2(dirX, 0f);
-        RaycastHit2D[] hits = Physics2D.RaycastAll(_shootPoint.position, horizontalDirection, _glassCannonData.attackRange);
+        RaycastHit2D[] hits = Physics2D.RaycastAll(_shootPoint.position, horizontalDirection, _detectionRange);
 
         foreach (RaycastHit2D hit in hits)
         {
@@ -268,8 +268,10 @@ public class ArqueroTest : GlassCannon
         {
             yield return new WaitForSeconds(_glassCannonData.attackCD);
 
-            if (WatchingPlayer())
+            if (!isStunned && !IsInHitstun &&WatchingPlayer())
             {
+                DisableMovement();
+                LookAtPlayer();
                 ChangeState(State.Attacking);
                 _animator.SetBool("Attacking", true);
                 _animator.SetBool("Chasing", false);

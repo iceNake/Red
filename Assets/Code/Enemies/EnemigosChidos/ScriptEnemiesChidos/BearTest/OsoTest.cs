@@ -274,8 +274,8 @@ public class OsoTest : Bulky
 
     public float GetAttackDamage(Player player)
     {
-        if (_currentAttack == AttackType.Jab)
-            return player.MaxHealth * 0.08f;
+        /*if (_currentAttack == AttackType.Jab)
+            return player.MaxHealth * 0.08f;*/
 
         return CurrentDamage;
     }

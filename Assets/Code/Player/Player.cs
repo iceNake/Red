@@ -194,7 +194,7 @@ public class Player : Entity
         bool pausePressed = (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) ||
                             (Gamepad.current != null && Gamepad.current.startButton.wasPressedThisFrame);
         if (pausePressed)
-            GameManager.Instance.TogglePause();
+            if (GameManager.Instance != null) GameManager.Instance.StartGame();
     }
 
     private void FixedUpdate()
