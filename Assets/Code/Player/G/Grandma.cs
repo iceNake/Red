@@ -7,15 +7,16 @@ public class Grandma : ScriptableObject
     public Transform[] spawnPoints;
     public enum DI {Neutral, Side, Up, Down};
     public Player player;
+    private bool _isPlayerFlipped;
 
-    public void ExecuteAttack(DI directionalInput)
+    public void ExecuteAttack(DI directionalInput, bool flipped)
     {
+        _isPlayerFlipped = flipped;
         switch(directionalInput)
         {
             case DI.Neutral:
                 NeutralG();
                 break;
-            
             
             case DI.Side:
                 SideG();
@@ -32,21 +33,22 @@ public class Grandma : ScriptableObject
     }
     public void NeutralG()
     {
-        Instantiate(attacks[0], spawnPoints[0]);
+        attacks[0].transform.position = spawnPoints[0].transform.position;
+        attacks[0].SetActive(true);
     }
     public void SideG()
     {
-        Instantiate(attacks[1], spawnPoints[1]);
+        
     }
 
     public void UpG()
     {
-        Instantiate(attacks[3], spawnPoints[3]);
+       
     }
 
     public void DownG()
     {
-        Instantiate(attacks[4], spawnPoints[4]);
+        
     }
 
 }

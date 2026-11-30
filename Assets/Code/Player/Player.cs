@@ -74,7 +74,7 @@ public class Player : Entity
     [SerializeField] private SpriteRenderer spriteRenderer;
 
     [Header("Attack System")] public PlayerHitBoxModifier playerHitBoxModifier;
-    public Grandma grandma;
+    public GrandmaController grandma;
 
 
     private Animator _animator;
@@ -190,6 +190,7 @@ public class Player : Entity
     public void InputRead()
     {
         _moveInput = _move.ReadValue<Vector2>();
+        
 
         if (_jump.WasPressedThisFrame() && _canJump)
         {
@@ -216,7 +217,7 @@ public class Player : Entity
 
         if (_grandma.WasPressedThisFrame())
         {
-
+            grandma.ReadInput(_moveInput, isPlayerFlipped);
         }
     }
 
