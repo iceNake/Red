@@ -71,7 +71,7 @@ public class OsoTest : Bulky
 
             ChangeState(State.Chasing);
             _animator.SetBool("Chasing", true);
-            _animator.SetBool("Attacking", false);
+            ResetAttackAnimations();
             return;
         }
 
@@ -142,8 +142,32 @@ public class OsoTest : Bulky
 
         ChangeState(State.Attacking);
         DisableMovement();
-        _animator.SetBool("Attacking", true);
         _animator.SetBool("Chasing", false);
+        PlayAttackAnimation(_currentAttack);
+    }
+
+    private void PlayAttackAnimation(AttackType attack)
+    {
+        ResetAttackAnimations();
+        switch (attack)
+        {
+            case AttackType.Jab:
+                _animator.SetBool("Slash", true);
+                break;
+            case AttackType.Shove:
+                _animator.SetBool("Push", true);
+                break;
+            case AttackType.Slam:
+                _animator.SetBool("Attacking", true);
+                break;
+        }
+    }
+
+    private void ResetAttackAnimations()
+    {
+        _animator.SetBool("Attacking", false);
+        _animator.SetBool("Slash", false);
+        _animator.SetBool("Push", false);
     }
 
     private void MoveTowardsPlayer()
@@ -281,7 +305,7 @@ public class OsoTest : Bulky
         _rb.linearVelocity = new Vector2(0, _rb.linearVelocity.y);
         ChangeState(State.Chasing);
 
-        _animator.SetBool("Attacking", false);
+        ResetAttackAnimations();
         _animator.SetBool("Chasing", true);
     }
 
@@ -297,22 +321,19 @@ public class OsoTest : Bulky
 
         StopIdleRoutine();
 
-        
-
-        _animator.SetBool("Attacking", false);
+        ResetAttackAnimations();
         _animator.SetBool("Chasing", false);
         _animator.SetBool("Stunned", true);
     }
     public override void RecoverFromHitstun()
     {
         _animator.SetBool("Stunned", false);
-        _animator.SetBool("Attacking", false);
+        ResetAttackAnimations();
         _animator.SetBool("Chasing", true);
         _canMove = true;
         EnableMovement();
 
         ChangeState(State.Chasing);
-
     }
 
     private IEnumerator IdleRoutine()
