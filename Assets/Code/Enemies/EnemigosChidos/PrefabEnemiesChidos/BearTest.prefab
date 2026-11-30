@@ -9,7 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8882580612961762868}
-  - component: {fileID: 1232478251514684786}
+  - component: {fileID: 237847166975624500}
   m_Layer: 3
   m_Name: ColliderPlayer
   m_TagString: Untagged
@@ -32,8 +32,8 @@ Transform:
   m_Children: []
   m_Father: {fileID: 5690344288020862514}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!61 &1232478251514684786
-BoxCollider2D:
+--- !u!70 &237847166975624500
+CapsuleCollider2D:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -42,7 +42,7 @@ BoxCollider2D:
   m_Enabled: 1
   serializedVersion: 3
   m_Density: 1
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 6200000, guid: 4528692985f29e34c903cd5c61f5317b, type: 2}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -66,18 +66,9 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0.4165182, y: -0.12031984}
-  m_SpriteTilingProperty:
-    border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0, y: 0}
-    oldSize: {x: 0, y: 0}
-    newSize: {x: 0, y: 0}
-    adaptiveTilingThreshold: 0
-    drawMode: 0
-    adaptiveTiling: 0
-  m_AutoTiling: 0
-  m_Size: {x: 4.8974094, y: 6.797393}
-  m_EdgeRadius: 0
+  m_Offset: {x: 0.17621994, y: -0.12994552}
+  m_Size: {x: 2.068573, y: 6.619471}
+  m_Direction: 0
 --- !u!1 &5517542223247282823
 GameObject:
   m_ObjectHideFlags: 0
