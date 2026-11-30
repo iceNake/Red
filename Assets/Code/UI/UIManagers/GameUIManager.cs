@@ -24,6 +24,7 @@ public class GameUIManager : MonoBehaviour
     [SerializeField] private RewardCanvasController rewardCanvasController;
     
     private Transform _deathFocusAnchor;
+    private Coroutine _enableInputRoutine;
     
     private void Awake()
     {
@@ -54,15 +55,22 @@ public class GameUIManager : MonoBehaviour
         if (exitCanvas != null) exitCanvas.enabled = false;
         if (hudCanvas != null) hudCanvas.enabled = false;
         if (rewardCanvas != null) rewardCanvas.enabled = false;
+        
+        UIFocusHelper.ClearFocus();
     }
     
     public void ShowReward()
     {
         DisableAllCanvases();
+        SetPlayerInput(false);
 
         if (rewardCanvasController != null) rewardCanvasController.PopulateRandomRewards();
 
-        if (rewardCanvas != null) rewardCanvas.enabled = true;
+        if (rewardCanvas != null)
+        {
+            rewardCanvas.enabled = true;
+            UIFocusHelper.FocusFirstInCanvas(rewardCanvas);
+        }
     }
     
     private void HandleRoomRewardCollected(int clusterID)
@@ -73,24 +81,39 @@ public class GameUIManager : MonoBehaviour
     public void ShowHUD()
     {
         DisableAllCanvases();
+        SetPlayerInput(true);
+        
         if (hudCanvas != null) hudCanvas.enabled = true;
     }
     
     public void ShowPause()
     {
         DisableAllCanvases();
-        if (pauseCanvas != null) pauseCanvas.enabled = true;
+        SetPlayerInput(false);
+        
+        if (pauseCanvas != null)
+        {
+            pauseCanvas.enabled = true;
+            UIFocusHelper.FocusFirstInCanvas(pauseCanvas);
+        }
     }
     
     public void ShowExit()
     {
         DisableAllCanvases();
-        if (exitCanvas != null) exitCanvas.enabled = true;
+        SetPlayerInput(false);
+        
+        if (exitCanvas != null)
+        {
+            exitCanvas.enabled = true;
+            UIFocusHelper.FocusFirstInCanvas(exitCanvas);
+        }
     }
     
     public void ShowGameOver()
     {
         DisableAllCanvases();
+        SetPlayerInput(false);
         CinemachineCamera cam = Object.FindFirstObjectByType<CinemachineCamera>();
         Player player = Object.FindFirstObjectByType<Player>();
         SpriteRenderer playerSprite = player != null ? player.GetComponentInChildren<SpriteRenderer>() : null;
@@ -180,6 +203,40 @@ public class GameUIManager : MonoBehaviour
 
         yield return new WaitForSeconds(1f);
         
-        if (gameOverCanvas != null) gameOverCanvas.enabled = true;
+        if (gameOverCanvas != null)
+        {
+            gameOverCanvas.enabled = true;
+            UIFocusHelper.FocusFirstInCanvas(gameOverCanvas);
+        }
+    }
+    
+    private void SetPlayerInput(bool enabled)
+    {
+        if (_enableInputRoutine != null)
+        {
+            StopCoroutine(_enableInputRoutine);
+            _enableInputRoutine = null;
+        }
+
+        if (enabled)
+        {
+            _enableInputRoutine = StartCoroutine(EnablePlayerInputNextFrame());
+        }
+        else
+        {
+            Player player = Object.FindFirstObjectByType<Player>();
+            
+            if (player != null) player.SetInputEnabled(false);
+        }
+    }
+
+    private IEnumerator EnablePlayerInputNextFrame()
+    {
+        yield return null;
+        Player player = Object.FindFirstObjectByType<Player>();
+        
+        if (player != null) player.SetInputEnabled(true);
+        
+        _enableInputRoutine = null;
     }
 }
