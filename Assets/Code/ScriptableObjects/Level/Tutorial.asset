@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Tutorial
   m_EditorClassIdentifier: Assembly-CSharp::ScenarioData
   startRoomPrefab: {fileID: 257498154865536231, guid: cd9a35d43c0cbae41b2035e02f93bbab, type: 3}
-  bossRoomPrefab: {fileID: 3369868203514363026, guid: 32e5f70d27d353749b0f2624f6ef8779, type: 3}
+  bossRoomPrefab: {fileID: 257498154865536231, guid: 6fd4b07a9b948a549b5bdc9553ef4ae4, type: 3}
   combatBlocksCount: 3
   eventRoomChance: 0.2
   combatRoomsPool:

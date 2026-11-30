@@ -12,12 +12,16 @@ public class GameUIManager : MonoBehaviour
     [SerializeField] private Canvas gameOverCanvas;
     [SerializeField] private Canvas exitCanvas;
     [SerializeField] private Canvas hudCanvas;
+    [SerializeField] private Canvas rewardCanvas;
     
     [Header("Visual Effects")]
     [SerializeField] private SpriteRenderer redGameOverBackground;
     [SerializeField] private float deathZoomDuration = 3f;
     [SerializeField] private float deathCameraDistance = 14f;
     [SerializeField] private Vector3 fineTuneOffset = new Vector3(0f, 1f, 0f);
+    
+    [Header("Controllers")]
+    [SerializeField] private RewardCanvasController rewardCanvasController;
     
     private Transform _deathFocusAnchor;
     
@@ -34,11 +38,13 @@ public class GameUIManager : MonoBehaviour
     private void OnEnable()
     {
         GameEvents.OnScreenFadeInComplete += ShowHUD;
+        GameEvents.OnRoomRewardCollected += HandleRoomRewardCollected;
     }
 
     private void OnDisable()
     {
         GameEvents.OnScreenFadeInComplete -= ShowHUD;
+        GameEvents.OnRoomRewardCollected -= HandleRoomRewardCollected;
     }
     
     public void DisableAllCanvases()
@@ -47,6 +53,21 @@ public class GameUIManager : MonoBehaviour
         if (gameOverCanvas != null) gameOverCanvas.enabled = false;
         if (exitCanvas != null) exitCanvas.enabled = false;
         if (hudCanvas != null) hudCanvas.enabled = false;
+        if (rewardCanvas != null) rewardCanvas.enabled = false;
+    }
+    
+    public void ShowReward()
+    {
+        DisableAllCanvases();
+
+        if (rewardCanvasController != null) rewardCanvasController.PopulateRandomRewards();
+
+        if (rewardCanvas != null) rewardCanvas.enabled = true;
+    }
+    
+    private void HandleRoomRewardCollected(int clusterID)
+    {
+        ShowReward();
     }
 
     public void ShowHUD()

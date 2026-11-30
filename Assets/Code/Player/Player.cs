@@ -31,6 +31,10 @@ public class Player : Entity
     private static readonly int DodgeHash = Animator.StringToHash("Dodge");
     private static readonly int DeathHash = Animator.StringToHash("DEATH");
     private static readonly int TakeDamageHash = Animator.StringToHash("TakeDamage");
+    private static readonly int ComboStepHash = Animator.StringToHash("ComboStep");
+    private static readonly int Jab1Hash = Animator.StringToHash("Jab_Combo_1");
+    private static readonly int Jab2Hash = Animator.StringToHash("Jab_Combo_2");
+    private static readonly int Jab3Hash = Animator.StringToHash("Jab_Combo_3");
 
     [Header("Input Settings")] public InputActionAsset actions;
 
@@ -57,6 +61,9 @@ public class Player : Entity
     private bool _canDodge;
     private bool _isKnockedBack;
     private Coroutine _knockbackRoutine;
+    private int _comboStep;
+    private bool _comboBuffered;
+    private bool _hasEnteredJabState;
 
     private bool isDashing;
     private Vector2 _moveInput;
@@ -140,6 +147,7 @@ public class Player : Entity
 
         InputRead();
         UpdateAnimatorParameters();
+        UpdateComboState();
         Flip();
 
         if (Keyboard.current.escapeKey.wasPressedThisFrame)
@@ -197,12 +205,15 @@ public class Player : Entity
             Jump();
         }
 
-        if (_red.WasPressedThisFrame() && _canAttack)
+        if (_red.WasPressedThisFrame())
         {
-            _canAttack = false;
-            //AttackDirection dir = GetAttackDir(_moveInput);
-            _animator.ResetTrigger(RedButtonHash);
-            _animator.SetTrigger(RedButtonHash);
+            AttackDirection dir = GetAttackDir(_moveInput);
+            bool isNeutralGroundJab = isGrounded && dir == AttackDirection.Neutral;
+
+            if (_canAttack)
+                ExecuteAttack(isNeutralGroundJab);
+            else if (isNeutralGroundJab && (_comboStep == 1 || _comboStep == 2))
+                _comboBuffered = true;
         }
 
         if (_dash.WasPressedThisFrame() && _canDodge && !isDashing)
@@ -483,6 +494,13 @@ public class Player : Entity
         {
             case CharacterRestrictions.Attack:
                 _canAttack = desiredState;
+                
+                if (desiredState && _comboBuffered)
+                {
+                    AttackDirection dir = GetAttackDir(_moveInput);
+                    bool isNeutralGroundJab = isGrounded && dir == AttackDirection.Neutral;
+                    ExecuteAttack(isNeutralGroundJab);
+                }
                 break;
 
             case CharacterRestrictions.Dodge:
@@ -513,15 +531,56 @@ public class Player : Entity
     
     private void ResetActionRestrictions()
     {
-        _canAttack = true;
+        ResetCombo();
         _canDodge = true;
         _canJump = true;
         _canTurn = true;
         _canMove = true;
-        if (playerHitBoxModifier != null)
+        
+        if (playerHitBoxModifier != null) playerHitBoxModifier.DeActivateHitbox();
+    }
+    
+    private void ExecuteAttack(bool isNeutralGroundJab)
+    {
+        _canAttack = false;
+        _comboBuffered = false;
+        _hasEnteredJabState = false;
+
+        if (isNeutralGroundJab)
+            _comboStep = Mathf.Clamp(_comboStep + 1, 1, 3);
+        else
+            _comboStep = 0;
+
+        _animator.SetInteger(ComboStepHash, _comboStep);
+        _animator.ResetTrigger(RedButtonHash);
+        _animator.SetTrigger(RedButtonHash);
+    }
+
+    private void UpdateComboState()
+    {
+        if (_comboStep == 0) return;
+
+        AnimatorStateInfo state = _animator.GetCurrentAnimatorStateInfo(0);
+        bool inJabState = state.shortNameHash == Jab1Hash ||
+                          state.shortNameHash == Jab2Hash ||
+                          state.shortNameHash == Jab3Hash;
+
+        if (inJabState)
         {
-            playerHitBoxModifier.DeActivateHitbox();
+            _hasEnteredJabState = true;
+            return;
         }
+
+        if (_hasEnteredJabState && !_animator.IsInTransition(0)) ResetCombo();
+    }
+
+    private void ResetCombo()
+    {
+        _comboStep = 0;
+        _comboBuffered = false;
+        _hasEnteredJabState = false;
+        _canAttack = true;
+        _animator.SetInteger(ComboStepHash, 0);
     }
 }
 

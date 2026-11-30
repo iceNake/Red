@@ -11,7 +11,6 @@ public class SfxAudioList
     public AudioClip uiClick;
     
     [Header("Gameplay")]
-    public AudioClip gameOver;
     public AudioClip startGame;
 }
 
@@ -21,6 +20,7 @@ public class MusicAudioList
     // aqui hay que agregar todas las canciones (musica) que tendra todo el juego
     public AudioClip menuMusic;
     public AudioClip gameMusic;
+    public AudioClip gameOverMusic;
 }
 
 public class AudioManager : Singleton<AudioManager>
@@ -76,7 +76,7 @@ public class AudioManager : Singleton<AudioManager>
                 
             case GameState.GameOver:
                 StopAllMusic();
-                PlaySound(SoundType.Sfx, sfxList.gameOver);
+                PlayMusicWithCrossfade(musicList.gameOverMusic, true, false);
                 break;
         }
     }
@@ -100,7 +100,7 @@ public class AudioManager : Singleton<AudioManager>
         return handler;
     }
     
-    public void PlayMusicWithCrossfade(AudioClip newClip, bool persistent = true)
+    public void PlayMusicWithCrossfade(AudioClip newClip, bool persistent = true, bool loop = true)
     {
         if (newClip == null) return;
         
