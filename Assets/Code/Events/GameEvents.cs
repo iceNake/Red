@@ -29,4 +29,7 @@ public static class GameEvents
     public static Action<float, float> OnPlayerHealthChanged;
     public static Action OnPlayerLandedHit;
     public static Action<int, float> OnComboChanged;
+    
+    // Rewards
+    public static Action<TemporalUpgradeSO> OnTemporalUpgradeSelected;
 }
