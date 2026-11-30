@@ -17,10 +17,10 @@ EditorBuildSettings:
   - enabled: 0
     path: Assets/Scenes/Test/Gameplay_Testing.unity
     guid: 4232338fcecb43b4ab6434bfff053d8e
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/Test/TestBarrera/InitialMenuTest.unity
     guid: 1df6b0da75b36cf4d9d959893cf364ee
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/Test/TestBarrera/GameTest.unity
     guid: 402e2e270cfc3a647ac23a73715f3f3e
   m_configObjects:
