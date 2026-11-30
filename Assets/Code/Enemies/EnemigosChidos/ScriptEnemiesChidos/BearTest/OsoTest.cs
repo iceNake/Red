@@ -26,6 +26,8 @@ public class OsoTest : Bulky
     private float _lastAttackTime;
     private bool _canMove = true;
 
+    private float _personalSpace = 1.5f;
+
     protected override void Awake()
     {
         base.Awake();
@@ -150,6 +152,12 @@ public class OsoTest : Bulky
         if (!_canMove || isStunned) return;
 
         float direction = (_playerRef.transform.position.x > transform.position.x) ? 1 : -1;
+
+        if (IsBearInFront(direction))
+        {
+            _rb.linearVelocity = new Vector2(direction * CurrentSpeed, _rb.linearVelocity.y);
+            return;
+        }
 
         _rb.linearVelocity = new Vector2(direction * CurrentSpeed, _rb.linearVelocity.y);
 
@@ -337,6 +345,20 @@ public class OsoTest : Bulky
 
         _isIdleWalking = false;
         _rb.linearVelocity = new Vector2(0, _rb.linearVelocity.y);
+    }
+
+    private bool IsBearInFront(float dirX)
+    {
+        Vector2 direction = new Vector2(dirX, 0f);
+        RaycastHit2D[] hits = Physics2D.RaycastAll(transform.position, direction);
+
+        foreach (RaycastHit2D hit in hits)
+        {
+            if (hit.collider.gameObject == this.gameObject) continue;
+
+            if (hit.collider.GetComponent<OsoTest>() != null) return true;
+        }
+        return false;
     }
 
     private void OnDrawGizmos()
