@@ -64,7 +64,8 @@ public class HitBox : MonoBehaviour
 
     public void HitOtherEntity(Entity entity)
     {
-        entity.TakeDamage(attackData.damage);
+        float rewardDamage = owner != null ? owner.CurrentDamage : 0f;
+        entity.TakeDamage(attackData.damage + rewardDamage);
         entity.ApplyHitstun(attackData.hitStunDuration);
 
         Vector2 knockbackDirection = owner.isPlayerFlipped

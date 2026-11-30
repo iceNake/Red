@@ -93,6 +93,7 @@ public class Player : Entity
     {
         _canReceiveInput = false;
         GameEvents.OnScreenFadeInComplete += EnablePlayerInput;
+        GameEvents.OnTemporalUpgradeSelected += ApplyTemporalUpgrade;
         
         if (actions != null)
         {
@@ -105,12 +106,52 @@ public class Player : Entity
     private void OnDisable()
     {
         GameEvents.OnScreenFadeInComplete -= EnablePlayerInput;
-        
+        GameEvents.OnTemporalUpgradeSelected -= ApplyTemporalUpgrade;
+
         if (actions != null)
         {
             var map = actions.FindActionMap("Player");
 
             if (map != null) map.Disable();
+        }
+    }
+
+    private void ApplyTemporalUpgrade(TemporalUpgradeSO tempUpgradeSO)
+    {
+        if (tempUpgradeSO == null) return;
+
+        switch (tempUpgradeSO.statToBuff)
+        {
+            case TemporalUpgradeSO.Stats.JumpForce:
+                jumpSpeed += tempUpgradeSO.GetStatIncrease();
+                break;
+
+            case TemporalUpgradeSO.Stats.DashForce:
+                dashForce += tempUpgradeSO.GetStatIncrease();
+                break;
+
+            case TemporalUpgradeSO.Stats.ExtraJump:
+                int extra = tempUpgradeSO.GetStatIncreaseAsInt();
+                maxJumps += extra;
+                remainingJumps += extra;
+                break;
+
+            case TemporalUpgradeSO.Stats.Heal:
+                Healing(tempUpgradeSO.GetStatIncrease());
+                break;
+
+            case TemporalUpgradeSO.Stats.WalkSpeed:
+                walkSpeed += tempUpgradeSO.GetStatIncrease();
+                break;
+
+            case TemporalUpgradeSO.Stats.MaxHealth:
+                MaxHealth += tempUpgradeSO.GetStatIncrease();
+                Healing(tempUpgradeSO.GetStatIncrease());
+                break;
+
+            case TemporalUpgradeSO.Stats.DamageBoost:
+                CurrentDamage += tempUpgradeSO.GetStatIncrease();
+                break;
         }
     }
 
